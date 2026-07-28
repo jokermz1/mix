@@ -1,0 +1,131 @@
+# ============================================================================
+# ACTIVAR REWRITE ENGINE
+# ============================================================================
+RewriteEngine On
+
+# ============================================================================
+# FORÇAR HTTPS (REDIRECIONAMENTO SEGURO)
+# ============================================================================
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# ============================================================================
+# REDIRECIONAR WWW PARA SEM WWW (OU VICE-VERSA)
+# ============================================================================
+# Opção 1: Redirecionar www para sem www (recomendado)
+RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+# Opção 2: Redirecionar sem www para www (descomente se preferir)
+# RewriteCond %{HTTP_HOST} !^www\. [NC]
+# RewriteRule ^(.*)$ https://www.%{HTTP_HOST}/$1 [R=301,L]
+
+# ============================================================================
+# SEGURANÇA - HEADERS DE PROTEÇÃO
+# ============================================================================
+<IfModule mod_headers.c>
+    # Prevenir clickjacking
+    Header always append X-Frame-Options "DENY"
+    
+    # Prevenir MIME type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Proteção XSS (Cross-Site Scripting)
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Política de Referrer
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Content Security Policy (CSP) - Ajuste conforme necessidade
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https:; connect-src 'self' https://cdn.jsdelivr.net;"
+    
+    # HSTS (HTTP Strict Transport Security) - Força HTTPS por 1 ano
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    
+    # Desabilitar cache para arquivos PHP (evita cache de sessão)
+    <FilesMatch "\.(php|php7|phtml)$">
+        Header always set Cache-Control "no-cache, no-store, must-revalidate"
+        Header always set Pragma "no-cache"
+        Header always set Expires "0"
+    </FilesMatch>
+    
+    # Cache para arquivos estáticos (1 ano)
+    <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|webp|svg|js|css|woff2?|ttf|eot)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+</IfModule>
+
+# ============================================================================
+# BLOQUEAR ACESSO A ARQUIVOS SENSÍVEIS
+# ============================================================================
+<FilesMatch "^(config|database|auth)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.(sql|log|ini|conf|bak|backup|old|tmp)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Bloquear acesso direto a pastas sensíveis
+RedirectMatch 403 ^/config/.*$
+RedirectMatch 403 ^/includes/.*$
+RedirectMatch 403 ^/vendor/.*$
+RedirectMatch 403 ^/logs/.*$
+RedirectMatch 403 ^/temp/.*$
+
+# ============================================================================
+# PREVENIR LISTAGEM DE DIRETÓRIOS
+# ============================================================================
+Options -Indexes
+
+# ============================================================================
+# BLOQUEAR USER AGENTS MALICIOSOS
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_USER_AGENT} (bot|spider|crawler|scanner|curl|wget|harvester) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# ============================================================================
+# PREVENIR SQL INJECTION VIA URL
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2})
+    RewriteRule .* index.php [F,L]
+</IfModule>
+
+# ============================================================================
+# PREVENIR ACESSO A ARQUIVOS OCULTOS (EX: .htaccess, .git, .env)
+# ============================================================================
+RedirectMatch 403 /\..*$
+
+# ============================================================================
+# COMPRESSÃO GZIP (OTIMIZAÇÃO DE VELOCIDADE)
+# ============================================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+    AddOutputFilterByType DEFLATE application/x-javascript application/xml application/rss+xml
+    AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
+
+# ============================================================================
+# ERRORES PERSONALIZADOS (OPCIONAL)
+# ============================================================================
+ErrorDocument 400 /error.php?code=400
+ErrorDocument 401 /error.php?code=401
+ErrorDocument 403 /error.php?code=403
+ErrorDocument 404 /error.php?code=404
+ErrorDocument 500 /error.php?code=500
+
+# ============================================================================
+# REDIRECIONAR TODOS OS ERROS PARA LOGIN (SEGURANÇA)
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+</IfModule>

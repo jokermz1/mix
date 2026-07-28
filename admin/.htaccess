@@ -1,0 +1,27 @@
+# ============================================================================
+# PROTEÇÃO EXTRA PARA PASTA ADMIN
+# ============================================================================
+
+# Forçar HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/admin/$1 [R=301,L]
+
+# Bloquear acesso direto a arquivos sensíveis
+<FilesMatch "^(config|database|auth)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Impedir listagem de diretórios
+Options -Indexes
+
+# Redirecionar acesso direto a arquivos não permitidos
+RedirectMatch 403 ^/admin/.*\.(sql|log|ini|conf|bak)$
+
+# Header de segurança extra para admin
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "DENY"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>

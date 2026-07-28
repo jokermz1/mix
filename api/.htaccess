@@ -1,0 +1,24 @@
+# Permitir acesso à API
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+
+<IfModule !mod_authz_core.c>
+    Allow from all
+</IfModule>
+
+# Permitir métodos HTTP necessários
+<Limit GET POST PUT DELETE OPTIONS>
+    Allow from all
+</Limit>
+
+# Desabilitar autenticação para API
+Satisfy Any
+
+# Headers para API (CORS restrito ao seu domínio)
+Header set Access-Control-Allow-Origin "https://sistemadoadvogado.com.br"
+Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+
+# Prevenir listagem de diretórios
+Options -Indexes

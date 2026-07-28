@@ -1,0 +1,219 @@
+# ============================================================================
+# .HTACCESS UNIVERSAL - Compatível com todos os servidores Apache
+# ============================================================================
+
+# ============================================================================
+# CONFIGURAÇÕES BÁSICAS (Compatibilidade máxima)
+# ============================================================================
+
+# Verificar se módulo rewrite está disponível
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+</IfModule>
+
+# Desabilitar seguimento de links simbólicos (mais seguro/compatível)
+Options -FollowSymLinks
+Options +SymLinksIfOwnerMatch
+
+# ============================================================================
+# FORÇAR HTTPS (COM VERIFICAÇÃO DE COMPATIBILIDADE)
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+</IfModule>
+
+# ============================================================================
+# REDIRECIONAR WWW PARA SEM WWW (COM FALLBACK)
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+</IfModule>
+
+# ============================================================================
+# HEADERS DE SEGURANÇA (COM VERIFICAÇÃO DE MÓDULOS)
+# ============================================================================
+
+# X-Frame-Options
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "DENY" env=!dont-set-header
+    Header set X-Content-Type-Options "nosniff" env=!dont-set-header
+    Header set X-XSS-Protection "1; mode=block" env=!dont-set-header
+    Header set Referrer-Policy "strict-origin-when-cross-origin" env=!dont-set-header
+</IfModule>
+
+# Fallback para servidores sem mod_headers
+<IfModule !mod_headers.c>
+    <IfModule mod_setenvif.c>
+        SetEnvIf Host .* dont-set-header
+    </IfModule>
+</IfModule>
+
+# ============================================================================
+# CACHE E COMPRESSÃO (OTIMIZAÇÃO UNIVERSAL)
+# ============================================================================
+
+# Expiração de cache via mod_expires (alternativa ao mod_headers)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType application/x-javascript "access plus 1 month"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+</IfModule>
+
+# Compressão Gzip com fallback para deflate
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml application/rss+xml
+</IfModule>
+
+<IfModule mod_gzip.c>
+    mod_gzip_on Yes
+    mod_gzip_dechunk Yes
+    mod_gzip_item_include file \.(html?|txt|css|js|php|pl)$
+    mod_gzip_item_include handler ^cgi-script$
+    mod_gzip_item_include mime ^text/.*
+    mod_gzip_item_include mime ^application/x-javascript.*
+    mod_gzip_item_exclude mime ^image/.*
+</IfModule>
+
+# ============================================================================
+# BLOQUEAR ACESSO A ARQUIVOS SENSÍVEIS (MÉTODO UNIVERSAL)
+# ============================================================================
+
+# Arquivos sensíveis
+<FilesMatch "^(config|database|auth)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "\.(sql|log|ini|conf|bak|backup|old|tmp|env|gitignore)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Arquivos ocultos
+<FilesMatch "^\.">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Arquivos .htaccess e .htpasswd
+<FilesMatch "^\.ht">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ============================================================================
+# PREVENIR LISTAGEM DE DIRETÓRIOS
+# ============================================================================
+Options -Indexes
+
+# Bloquear diretórios específicos (método universal)
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
+
+# ============================================================================
+# REDIRECIONAMENTO DE ERROS (COM VERIFICAÇÃO DE EXISTÊNCIA)
+# ============================================================================
+
+# Verificar se arquivo de erro existe antes de redirecionar
+<IfModule mod_rewrite.c>
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^error\.php$ - [L]
+    
+    ErrorDocument 400 /error.php?code=400
+    ErrorDocument 401 /error.php?code=401
+    ErrorDocument 403 /error.php?code=403
+    ErrorDocument 404 /error.php?code=404
+    ErrorDocument 500 /error.php?code=500
+</IfModule>
+
+# Fallback para servidores sem mod_rewrite
+<IfModule !mod_rewrite.c>
+    ErrorDocument 400 "Erro 400 - Requisição Inválida"
+    ErrorDocument 401 "Erro 401 - Não Autorizado"
+    ErrorDocument 403 "Erro 403 - Acesso Proibido"
+    ErrorDocument 404 "Erro 404 - Página Não Encontrada"
+    ErrorDocument 500 "Erro 500 - Erro Interno do Servidor"
+</IfModule>
+
+# ============================================================================
+# SEGURANÇA CONTRA USER AGENTS MALICIOSOS (VERSÃO SIMPLIFICADA)
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{HTTP_USER_AGENT} (bot|spider|crawler|scanner|curl|wget|harvester) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# ============================================================================
+# PREVENIR SQL INJECTION (VERSÃO SIMPLIFICADA E COMPATÍVEL)
+# ============================================================================
+<IfModule mod_rewrite.c>
+    RewriteCond %{QUERY_STRING} (\<|%3C).*script.*(\>|%3E) [NC,OR]
+    RewriteCond %{QUERY_STRING} GLOBALS(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} _REQUEST(=|\[|\%[0-9A-Z]{0,2}) [OR]
+    RewriteCond %{QUERY_STRING} union.*select [NC,OR]
+    RewriteCond %{QUERY_STRING} concat.*\( [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# ============================================================================
+# ROTEAMENTO PRINCIPAL (COM FALLBACK)
+# ============================================================================
+<IfModule mod_rewrite.c>
+    # Redirecionar todos os erros para index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+</IfModule>
+
+# Fallback para servidores sem mod_rewrite
+<IfModule !mod_rewrite.c>
+    DirectoryIndex index.php index.html
+</IfModule>
+
+# ============================================================================
+# CONFIGURAÇÕES DE PHP (SE DISPONÍVEL)
+# ============================================================================
+<IfModule mod_php5.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value error_log "logs/php_errors.log"
+</IfModule>
+
+<IfModule mod_php7.c>
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value error_log "logs/php_errors.log"
+</IfModule>
+
+# ============================================================================
+# CONFIGURAÇÕES ADICIONAIS PARA COMPATIBILIDADE
+# ============================================================================
+
+# Timeout maior para operações longas
+<IfModule mod_reqtimeout.c>
+    RequestReadTimeout header=20-40,MinRate=500 body=20,MinRate=500
+</IfModule>
+
+# Limite de upload (ajuste conforme necessário)
+<IfModule mod_php5.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 30
+    php_value max_input_time 60
+</IfModule>
