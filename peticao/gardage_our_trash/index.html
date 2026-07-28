@@ -1,0 +1,706 @@
+<?php
+session_start();
+require_once 'config/database.php';
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JurisFlow — Sistema de Peticionamento Online</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2972/2972531.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <style>
+    :root {
+      --roxo-claro: #8b5cf6;
+      --roxo-escuro: #7c3aed;
+      --azul: #3b82f6;
+      --verde: #10b981;
+      --gradiente-principal: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      --gradiente-secundario: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    }
+    
+    * {
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    body {
+      background: #f8fafc;
+      color: #1e293b;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    /* Menu de Navegação */
+    .navbar {
+      background: white;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 15px 0;
+    }
+    
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--roxo-escuro);
+      text-decoration: none;
+    }
+    
+    .logo i {
+      font-size: 1.8rem;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    
+    .nav-links a {
+      text-decoration: none;
+      color: #475569;
+      font-weight: 500;
+      transition: color 0.3s;
+      padding: 8px 15px;
+      border-radius: 8px;
+    }
+    
+    .nav-links a:hover {
+      color: var(--roxo-escuro);
+      background: #f1f5f9;
+    }
+    
+    .nav-links .btn-login {
+      background: var(--gradiente-principal);
+      color: white;
+      padding: 10px 25px;
+      border-radius: 10px;
+      transition: transform 0.3s;
+    }
+    
+    .nav-links .btn-login:hover {
+      transform: translateY(-2px);
+      background: var(--roxo-escuro);
+    }
+    
+    /* Carrossel */
+    .hero-carousel {
+      margin-top: 80px;
+      height: 600px;
+      position: relative;
+    }
+    
+    .swiper {
+      width: 100%;
+      height: 100%;
+    }
+    
+    .swiper-slide {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .slide-content {
+      position: absolute;
+      z-index: 2;
+      color: white;
+      text-align: center;
+      max-width: 800px;
+      padding: 0 20px;
+    }
+    
+    .slide-content h1 {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.5);
+    }
+    
+    .slide-content p {
+      font-size: 1.4rem;
+      margin-bottom: 30px;
+      opacity: 0.9;
+    }
+    
+    .slide-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.7);
+    }
+    
+    .btn-slide {
+      background: white;
+      color: var(--roxo-escuro);
+      border: none;
+      padding: 15px 35px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .btn-slide:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    
+    .swiper-button-next,
+    .swiper-button-prev {
+      color: white !important;
+      background: rgba(0,0,0,0.3);
+      width: 60px !important;
+      height: 60px !important;
+      border-radius: 50%;
+    }
+    
+    .swiper-button-next:after,
+    .swiper-button-prev:after {
+      font-size: 1.5rem !important;
+    }
+    
+    .swiper-pagination-bullet {
+      background: white !important;
+      opacity: 0.7 !important;
+    }
+    
+    .swiper-pagination-bullet-active {
+      opacity: 1 !important;
+      background: var(--roxo-claro) !important;
+    }
+    
+    /* Features Section */
+    .features {
+      padding: 100px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .section-title {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 60px;
+      color: #4f46e5;
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+    
+    .section-title::after {
+      content: '';
+      position: absolute;
+      width: 80px;
+      height: 4px;
+      background: var(--gradiente-principal);
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+    
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+    }
+    
+    .card {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      text-align: center;
+      transition: all 0.3s;
+      flex: 1;
+      min-width: 250px;
+      max-width: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.15);
+    }
+    
+    .card i {
+      font-size: 3rem;
+      margin-bottom: 25px;
+      color: var(--roxo-claro);
+      background: linear-gradient(135deg, var(--roxo-claro), var(--azul));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .card h3 {
+      margin-bottom: 15px;
+      color: #1e293b;
+      font-size: 1.5rem;
+    }
+    
+    .card p {
+      color: #64748b;
+      line-height: 1.7;
+    }
+    
+    /* Stats Section */
+    .stats {
+      background: var(--gradiente-principal);
+      color: white;
+      padding: 80px 20px;
+      text-align: center;
+    }
+    
+    .stats-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 30px;
+    }
+    
+    .stat-item h3 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+    
+    .stat-item p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    
+    /* Login Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+    }
+    
+    .modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 1.5rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #64748b;
+    }
+    
+    .modal h2 {
+      color: var(--roxo-escuro);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #475569;
+      font-weight: 500;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--roxo-claro);
+    }
+    
+    .btn-submit {
+      width: 100%;
+      background: var(--gradiente-principal);
+      color: white;
+      border: none;
+      padding: 15px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    
+    .btn-submit:hover {
+      transform: translateY(-2px);
+    }
+    
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: white;
+      padding: 60px 20px 30px;
+    }
+    
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+    }
+    
+    .footer-column h4 {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+    }
+    
+    .footer-column ul {
+      list-style: none;
+    }
+    
+    .footer-column ul li {
+      margin-bottom: 10px;
+    }
+    
+    .footer-column ul li a {
+      color: #94a3b8;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    
+    .footer-column ul li a:hover {
+      color: white;
+    }
+    
+    .copyright {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 20px;
+      border-top: 1px solid #334155;
+      color: #94a3b8;
+    }
+    
+    /* Responsividade */
+    @media (max-width: 1024px) {
+      .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: block !important;
+      }
+      .hero-carousel {
+        height: 500px;
+      }
+      .slide-content h1 {
+        font-size: 2.5rem;
+      }
+      .slide-content p {
+        font-size: 1.1rem;
+      }
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+      .footer-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--roxo-escuro);
+      cursor: pointer;
+    }
+    
+    @media (max-width: 480px) {
+      .hero-carousel {
+        height: 400px;
+      }
+      .slide-content h1 {
+        font-size: 2rem;
+      }
+      .card {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Menu de Navegação -->
+  <?php include 'menu.php'; ?>
+
+  <!-- Carrossel -->
+  <section class="hero-carousel">
+    <div class="swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <img src="img/fundo01.jpg" class="slide-image" alt="Advocacia Digital">
+          <div class="slide-content">
+            <h1>Sistema de Peticionamento Online</h1>
+            <p>Crie, edite e gerencie seus documentos jurídicos de forma eficiente e segura</p>
+            <button class="btn-slide" onclick="abrirModalLogin()">
+              <i class="fas fa-rocket"></i> Começar Agora
+            </button>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <img src="img/fundo02.jpg" class="slide-image" alt="Editor Jurídico">
+          <div class="slide-content">
+            <h1>Editor Inteligente</h1>
+            <p>Interface intuitiva com todas as ferramentas necessárias para documentos perfeitos</p>
+            <button class="btn-slide" onclick="abrirModalLogin()">
+              <i class="fas fa-edit"></i> Experimentar Editor
+            </button>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <img src="img/fundo03.jpg" class="slide-image" alt="Modelos Prontos">
+          <div class="slide-content">
+            <h1>Modelos Prontos</h1>
+            <p>Mais de 100 modelos de petições para diferentes áreas do direito</p>
+            <button class="btn-slide" onclick="abrirModalLogin()">
+              <i class="fas fa-file-contract"></i> Ver Modelos
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="swiper-button-next"></div>
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-pagination"></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features">
+    <h2 class="section-title">Funcionalidades Principais</h2>
+    <div class="cards">
+      <div class="card">
+        <i class="fas fa-file-alt"></i>
+        <h3>CRUD Completo</h3>
+        <p>Crie, leia, atualize e exclua documentos de forma intuitiva</p>
+      </div>
+      <div class="card">
+        <i class="fas fa-clone"></i>
+        <h3>Modelos Prontos</h3>
+        <p>Use modelos pré-definidos ou crie os seus próprios</p>
+      </div>
+      <div class="card">
+        <i class="fas fa-search"></i>
+        <h3>Busca Avançada</h3>
+        <p>Encontre rapidamente qualquer documento ou modelo</p>
+      </div>
+      <div class="card">
+        <i class="fas fa-shield-alt"></i>
+        <h3>Segurança</h3>
+        <p>Seus documentos protegidos com criptografia de ponta</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stats-container">
+      <div class="stat-item">
+        <h3>1.5K+</h3>
+        <p>Advogados Ativos</p>
+      </div>
+      <div class="stat-item">
+        <h3>10K+</h3>
+        <p>Documentos Criados</p>
+      </div>
+      <div class="stat-item">
+        <h3>500+</h3>
+        <p>Modelos Disponíveis</p>
+      </div>
+      <div class="stat-item">
+        <h3>99.9%</h3>
+        <p>Disponibilidade</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal Login -->
+  <div id="modalLogin" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="fecharModalLogin()">×</button>
+      <h2>Entrar no Sistema</h2>
+      <form id="loginForm" action="login.php" method="POST">
+        <div class="form-group">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" name="senha" required>
+        </div>
+        <button type="submit" class="btn-submit">Entrar</button>
+      </form>
+      <p style="text-align: center; margin-top: 20px; color: #64748b;">
+        Não tem conta?<a href="#" style="color: var(--roxo-claro);">Cadastre-se</a><br>
+        teste@teste.com.br<br>
+        teste123
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-container">
+      <div class="footer-column">
+        <h4>JurisFlow</h4>
+        <p>Sistema de peticionamento online para advogados modernos.</p>
+      </div>
+      <div class="footer-column">
+        <h4>Links Rápidos</h4>
+        <ul>
+          <li><a href="documentos.php">Documentos</a></li>
+          <li><a href="modelos.php">Modelos</a></li>
+          <li><a href="editor.php">Editor</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="#">Tutoriais</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Suporte</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h4>Contato</h4>
+        <ul>
+          <li><i class="fas fa-envelope"></i> contato@jurisflow.com</li>
+          <li><i class="fas fa-phone"></i> (11) 99999-9999</li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      <p>© 2025 JurisFlow. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    // Inicializar carrossel
+    const swiper = new Swiper('.swiper', {
+      loop: true,
+      autoplay: {
+        delay: 5000,
+        disableOnInteraction: false,
+      },
+      navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+      },
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      },
+      effect: 'fade',
+      fadeEffect: {
+        crossFade: true
+      },
+    });
+
+    // Modal functions
+    function abrirModalLogin() {
+      document.getElementById('modalLogin').style.display = 'flex';
+    }
+
+    function fecharModalLogin() {
+      document.getElementById('modalLogin').style.display = 'none';
+    }
+
+    // Fechar modal ao clicar fora
+    window.onclick = function(event) {
+      const modal = document.getElementById('modalLogin');
+      if (event.target === modal) {
+        modal.style.display = 'none';
+      }
+    }
+
+    // Animações ao rolar
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.card, .stat-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+
+    // Mobile menu
+    document.querySelector('.mobile-menu-btn')?.addEventListener('click', () => {
+      const navLinks = document.querySelector('.nav-links');
+      navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+    });
+  </script>
+</body>
+</html>

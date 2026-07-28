@@ -1,0 +1,251 @@
+
+C:\xampp\htdocs\peticaosaas>tree /a /f
+Folder PATH listing
+Volume serial number is 3E62-9958
+C:.
+|   .env
+|   .gitignore
+|   carregar_documento.php
+|   cd
+|   cls
+|   composer.json
+|   composer.lock
+|   criar_usuario.php
+|   editor.html
+|   excluir_documento.php
+|   findstr
+|   index.htmll
+|   index.php
+|   modelos.php
+|   modelos_lista.php
+|   salvar.php
+|   salvar_documento.php
+|   upload.php
+|   view.php
+|
++---api
+|       admin_activities.php
+|       admin_documents.php
+|       admin_institutions.php
+|       admin_users.php
+|       carregar_documento.php
+|       excluir_documento.php
+|       inst_activities.php
+|       inst_documents.php
+|       inst_users.php
+|       salvar_documento.php
+|
++---app
+|   |   bootstrap.php
+|   |   documentos.php
+|   |   init.php
+|   |   v
+|   |
+|   +---Controllers
+|   |       AdminController.php
+|   |       DocumentController.php
+|   |       InstitutionController.php
+|   |       LoginController.php
+|   |
+|   +---Middlewares
+|   |       Auth.php
+|   |       Tenant.php
+|   |
+|   \---Views
+|       \---auth
+|               login.php
+|
++---config
+|       database.php
+|
++---db
+|       peticao.sql
+|
++---documentation
+|       rel
+|       tree.php
+|       Untitled-1.md
+|
++---img
+|       fundo01.jpg
+|       fundo02.jpg
+|       fundo03.jpg
+|
++---includes
+|       admin_footer.php
+|       admin_header.php
+|       admin_nav.php
+|       footer.php
+|       header.php
+|
++---public
+|   |   editor.php
+|   |   index.php
+|   |   login.php
+|   |   logout.php
+|   |   menu.php
+|   |   registro.php
+|   |   test_autoload.php
+|   |   test_class.php
+|   |   test_env.php
+|   |
+|   +---admin
+|   |       index.php
+|   |
+|   +---assets
+|   |   +---css
+|   |   |       style.css
+|   |   |
+|   |   +---img
+|   |   \---js
+|   |           script.js
+|   |
+|   \---institution
+\---vendor
+    |   autoload.php
+    |
+    +---composer
+    |       autoload_classmap.php
+    |       autoload_files.php
+    |       autoload_namespaces.php
+    |       autoload_psr4.php
+    |       autoload_real.php
+    |       autoload_static.php
+    |       ClassLoader.php
+    |       installed.json
+    |       installed.php
+    |       InstalledVersions.php
+    |       LICENSE
+    |       platform_check.php
+    |
+    +---graham-campbell
+    |   \---result-type
+    |       |   composer.json
+    |       |   LICENSE
+    |       |
+    |       \---src
+    |               Error.php
+    |               Result.php
+    |               Success.php
+    |
+    +---phpoption
+    |   \---phpoption
+    |       |   composer.json
+    |       |   LICENSE
+    |       |
+    |       \---src
+    |           \---PhpOption
+    |                   LazyOption.php
+    |                   None.php
+    |                   Option.php
+    |                   Some.php
+    |
+    +---symfony
+    |   +---polyfill-ctype
+    |   |       bootstrap.php
+    |   |       bootstrap80.php
+    |   |       composer.json
+    |   |       Ctype.php
+    |   |       LICENSE
+    |   |       README.md
+    |   |
+    |   +---polyfill-mbstring
+    |   |   |   bootstrap.php
+    |   |   |   bootstrap80.php
+    |   |   |   composer.json
+    |   |   |   LICENSE
+    |   |   |   Mbstring.php
+    |   |   |   README.md
+    |   |   |
+    |   |   \---Resources
+    |   |       \---unidata
+    |   |               caseFolding.php
+    |   |               lowerCase.php
+    |   |               titleCaseRegexp.php
+    |   |               upperCase.php
+    |   |
+    |   \---polyfill-php80
+    |       |   bootstrap.php
+    |       |   composer.json
+    |       |   LICENSE
+    |       |   Php80.php
+    |       |   PhpToken.php
+    |       |   README.md
+    |       |
+    |       \---Resources
+    |           \---stubs
+    |                   Attribute.php
+    |                   PhpToken.php
+    |                   Stringable.php
+    |                   UnhandledMatchError.php
+    |                   ValueError.php
+    |
+    \---vlucas
+        \---phpdotenv
+            |   composer.json
+            |   LICENSE
+            |
+            \---src
+                |   Dotenv.php
+                |   Validator.php
+                |
+                +---Exception
+                |       ExceptionInterface.php
+                |       InvalidEncodingException.php
+                |       InvalidFileException.php
+                |       InvalidPathException.php
+                |       ValidationException.php
+                |
+                +---Loader
+                |       Loader.php
+                |       LoaderInterface.php
+                |       Resolver.php
+                |
+                +---Parser
+                |       Entry.php
+                |       EntryParser.php
+                |       Lexer.php
+                |       Lines.php
+                |       Parser.php
+                |       ParserInterface.php
+                |       Value.php
+                |
+                +---Repository
+                |   |   AdapterRepository.php
+                |   |   RepositoryBuilder.php
+                |   |   RepositoryInterface.php
+                |   |
+                |   \---Adapter
+                |           AdapterInterface.php
+                |           ApacheAdapter.php
+                |           ArrayAdapter.php
+                |           EnvConstAdapter.php
+                |           GuardedWriter.php
+                |           ImmutableWriter.php
+                |           MultiReader.php
+                |           MultiWriter.php
+                |           PutenvAdapter.php
+                |           ReaderInterface.php
+                |           ReplacingWriter.php
+                |           ServerConstAdapter.php
+                |           WriterInterface.php
+                |
+                +---Store
+                |   |   FileStore.php
+                |   |   StoreBuilder.php
+                |   |   StoreInterface.php
+                |   |   StringStore.php
+                |   |
+                |   \---File
+                |           Paths.php
+                |           Reader.php
+                |
+                \---Util
+                        Regex.php
+                        Str.php
+
+
+C:\xampp\htdocs\peticaosaas>
+
+
+

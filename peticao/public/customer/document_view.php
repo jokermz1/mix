@@ -1,0 +1,14 @@
+<?php
+declare(strict_types=1);
+
+$pdo = require __DIR__ . '/../../app/init.php';
+
+require_once __DIR__ . '/../../app/Middlewares/Auth.php';
+require_role(['customer']);
+
+use App\Controllers\UserController;
+
+$id = (int)($_GET['id'] ?? 0);
+if ($id <= 0) { http_response_code(400); exit('ID inválido.'); }
+
+UserController::documentView($pdo, $id);

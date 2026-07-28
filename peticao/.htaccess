@@ -1,0 +1,14 @@
+Options -Indexes
+RewriteEngine On
+
+# Bloqueia dotfiles (.env, .git, etc)
+RewriteRule (^|/)\. - [F,L]
+
+# Bloqueia diretórios sensíveis
+RewriteRule ^(app|config|vendor|db|documentation|includes|gardage_our_trash)(/|$) - [F,L]
+
+# Se já está em /public, não mexe
+RewriteRule ^public/ - [L]
+
+# Tudo o resto vai para /public (rewrite interno)
+RewriteRule ^(.*)$ public/$1 [L]

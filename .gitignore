@@ -22,6 +22,7 @@ composer.lock
 Thumbs.db
 
 # Uploads
+/peticao/public/uploads/*
 /uploads/*
 !/uploads/.gitkeep
 

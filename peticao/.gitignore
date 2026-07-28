@@ -1,0 +1,3 @@
+# ignora tudo dentro de uploads, mas mantém um placeholder
+uploads/*
+!uploads/.gitkeep

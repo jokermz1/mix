@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Editor Jurídico</title>
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2972/2972531.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Barra de ferramentas fixa -->
+  <div class="barra-ferramentas">
+    <button class="btn-visualizar" id="btn-visualizar">👁️ Visualizar</button>
+  </div>
+
+  <!-- Título editável -->
+  <div class="editor-header">
+    <h1 contenteditable="true" id="titulo">Meu Documento</h1>
+    <div class="titulo-controls">
+      <input type="color" id="cor-titulo" value="#6366f1" title="Cor do título">
+      <div class="font-size-control">
+        <input type="number" id="tamanho-titulo" min="16" max="72" value="36" title="Tamanho da fonte">
+        <span class="palette-icon">🎨</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra flutuante de inserção com ícones profissionais -->
+  <div id="barra-insercao" class="barra-insercao">
+    <button class="btn-inserir texto" data-tipo="texto"><i class="fas fa-file-alt"></i> Texto</button>
+    <button class="btn-inserir imagem" data-tipo="imagem"><i class="fas fa-image"></i> Imagem</button>
+    <button class="btn-inserir video" data-tipo="video"><i class="fas fa-video"></i> Vídeo</button>
+    <button class="btn-inserir audio" data-tipo="audio"><i class="fas fa-music"></i> Áudio</button>
+    <button class="btn-inserir divisor" data-tipo="divisor"><i class="fas fa-grip-lines"></i> Divisor</button>
+  </div>
+
+  <!-- Área de conteúdo -->
+  <div id="conteudo" class="conteudo"></div>
+
+  <!-- Barra flutuante de formatação de texto -->
+  <div id="barra-formatar" class="barra-formatar">
+    <button class="btn-formato" data-acao="bold">**B**</button>
+    <button class="btn-formato" data-acao="alignLeft">◀</button>
+    <button class="btn-formato" data-acao="alignCenter">●</button>
+    <button class="btn-formato" data-acao="alignRight">▶</button>
+    <button class="btn-formato" data-acao="alignJustify">≡</button>
+    <button class="btn-formato" data-acao="fontSizeUp">A+</button>
+    <button class="btn-formato" data-acao="fontSizeDown">A−</button>
+  </div>
+
+  <!-- Modal de exclusão -->
+  <div id="modal-excluir" class="modal-excluir">
+    <div class="modal-excluir-conteudo">
+      <h3>⚠️ Confirmar exclusão</h3>
+      <p>Tem certeza que deseja excluir este item?</p>
+      <div class="botoes-modal">
+        <button id="btn-cancelar-excluir" class="btn-modal cancelar">Cancelar</button>
+        <button id="btn-confirmar-excluir" class="btn-modal excluir">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
